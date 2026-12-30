@@ -1,0 +1,13 @@
+[Unit]
+Description=Panel Layanan — web lokal untuk service systemd buatan sendiri (port 8790)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Documents/projects/web/service-panel
+ExecStart=/usr/bin/python3 %h/Documents/projects/web/service-panel/server.py --host 127.0.0.1 --port 8790
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup Ikon — Panel Layanan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(700px 320px at 8% 0%, rgba(93, 224, 176, 0.1), transparent 65%),
+        radial-gradient(620px 300px at 95% 5%, rgba(246, 201, 122, 0.07), transparent 60%),
+        #080d11;
+      color: #e9f1f5;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 38px 40px 42px;
+    }
+    .head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.17em;
+      color: #7d909b;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 680;
+      letter-spacing: -0.025em;
+    }
+    .hint {
+      margin: 0 0 3px;
+      max-width: 420px;
+      text-align: right;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #81929d;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid #1d2a33;
+      border-radius: 20px;
+      padding: 20px;
+      background: linear-gradient(165deg, rgba(20, 31, 38, 0.92), rgba(12, 19, 24, 0.94));
+    }
+    .hero {
+      display: grid;
+      place-items: center;
+      height: 196px;
+      margin-bottom: 16px;
+      border: 1px solid #1a2630;
+      border-radius: 16px;
+      background:
+        radial-gradient(260px 150px at 50% 42%, rgba(255, 255, 255, 0.045), transparent 70%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 10px),
+        #0b1217;
+    }
+    .hero img {
+      width: 150px;
+      height: 150px;
+      display: block;
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+    }
+    .label {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 660;
+      letter-spacing: -0.01em;
+    }
+    .label span {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8ff0c8;
+      letter-spacing: 0.08em;
+    }
+    .desc {
+      margin: 5px 0 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #8496a1;
+      min-height: 38px;
+    }
+    .sizes {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      padding: 12px 14px;
+      border: 1px solid #1a2630;
+      border-radius: 12px;
+      background: rgba(8, 13, 17, 0.55);
+      margin-bottom: 12px;
+    }
+    .sizes .item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 9.5px;
+      color: #667985;
+    }
+    .sizes img { display: block; }
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid #1a2630;
+      border-radius: 10px 10px 4px 4px;
+      background: #0d151b;
+      color: #b3c2cb;
+      font-size: 11.5px;
+      font-weight: 550;
+    }
+    .tab img { width: 16px; height: 16px; display: block; }
+    .tab .dot {
+      margin-left: auto;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #31434e;
+    }
+    .foot {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #667985;
+    }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <div>
+      <p class="eyebrow">PANEL LAYANAN · FAVICON EXPLORATION</p>
+      <h1>Tiga arah ikon website</h1>
+    </div>
+    <p class="hint">Semua berupa SVG 256×256, tetap tajam di 16 px. Pilih satu untuk dipasang sebagai favicon.</p>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="hero"><img src="icon-a-rack.svg" alt="Konsep A: Rack Mint"></div>
+      <h2 class="label"><span>A</span> Rack Mint</h2>
+      <p class="desc">Dua bar server dengan lampu indikator. Paling literal menggambarkan daftar service, lanjutan dari ikon header sekarang.</p>
+      <div class="sizes">
+        <div class="item"><img src="icon-a-rack.svg" width="48" height="48" alt=""><span>48</span></div>
+        <div class="item"><img src="icon-a-rack.svg" width="32" height="32" alt=""><span>32</span></div>
+        <div class="item"><img src="icon-a-rack.svg" width="24" height="24" alt=""><span>24</span></div>
+        <div class="item"><img src="icon-a-rack.svg" width="16" height="16" alt=""><span>16</span></div>
+      </div>
+      <div class="tab"><img src="icon-a-rack.svg" alt="">Panel Layanan<span class="dot"></span></div>
+    </section>
+
+    <section class="card">
+      <div class="hero"><img src="icon-b-power.svg" alt="Konsep B: Power Ring"></div>
+      <h2 class="label"><span>B</span> Power Ring</h2>
+      <p class="desc">Simbol daya amber dengan titik status mint. Menonjolkan aksi utama panel: satu klik untuk menyalakan atau mematikan service.</p>
+      <div class="sizes">
+        <div class="item"><img src="icon-b-power.svg" width="48" height="48" alt=""><span>48</span></div>
+        <div class="item"><img src="icon-b-power.svg" width="32" height="32" alt=""><span>32</span></div>
+        <div class="item"><img src="icon-b-power.svg" width="24" height="24" alt=""><span>24</span></div>
+        <div class="item"><img src="icon-b-power.svg" width="16" height="16" alt=""><span>16</span></div>
+      </div>
+      <div class="tab"><img src="icon-b-power.svg" alt="">Panel Layanan<span class="dot"></span></div>
+    </section>
+
+    <section class="card">
+      <div class="hero"><img src="icon-c-monogram.svg" alt="Konsep C: Monogram L"></div>
+      <h2 class="label"><span>C</span> Monogram L</h2>
+      <p class="desc">Huruf L geometric untuk “Layanan” dengan titik amber sebagai penanda aktif. Paling personal dan beda dari ikon server generik.</p>
+      <div class="sizes">
+        <div class="item"><img src="icon-c-monogram.svg" width="48" height="48" alt=""><span>48</span></div>
+        <div class="item"><img src="icon-c-monogram.svg" width="32" height="32" alt=""><span>32</span></div>
+        <div class="item"><img src="icon-c-monogram.svg" width="24" height="24" alt=""><span>24</span></div>
+        <div class="item"><img src="icon-c-monogram.svg" width="16" height="16" alt=""><span>16</span></div>
+      </div>
+      <div class="tab"><img src="icon-c-monogram.svg" alt="">Panel Layanan<span class="dot"></span></div>
+    </section>
+  </main>
+
+  <p class="foot">Preview statis — belum ada yang dipasang ke favicon aplikasi.</p>
+</body>
+</html>
