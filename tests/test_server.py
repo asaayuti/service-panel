@@ -106,6 +106,8 @@ class HttpTests(unittest.TestCase):
         self.assertIn("Panel Layanan", body)
         self.assertIn('rel="icon"', body)
         self.assertIn("/favicon.svg", body)
+        self.assertIn('id="theme-toggle"', body)
+        self.assertIn("panel-theme", body)
 
     def test_favicon_is_served_as_svg(self):
         with urlopen(self.url("/favicon.svg")) as response:

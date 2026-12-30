@@ -15,12 +15,43 @@ const els = {
   statEnabled: document.getElementById("stat-enabled"),
   updated: document.getElementById("updated"),
   refresh: document.getElementById("refresh"),
+  themeToggle: document.getElementById("theme-toggle"),
+  themeToggleLabel: document.getElementById("theme-toggle-label"),
   search: document.getElementById("search"),
   filters: document.querySelector(".filters"),
   toast: document.getElementById("toast"),
 };
 
 let toastTimer = null;
+
+function updateThemeControl(theme) {
+  const isLight = theme === "light";
+  const actionLabel = isLight ? "Ganti ke mode gelap" : "Ganti ke mode terang";
+  els.themeToggle.setAttribute("aria-label", actionLabel);
+  els.themeToggle.title = actionLabel;
+  els.themeToggle.setAttribute("aria-pressed", isLight ? "true" : "false");
+  els.themeToggleLabel.textContent = isLight ? "Gelap" : "Terang";
+}
+
+function setTheme(theme, persist = true) {
+  const next = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  updateThemeControl(next);
+  if (persist) {
+    try {
+      localStorage.setItem("panel-theme", next);
+    } catch (error) {}
+  }
+}
+
+function initTheme() {
+  const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  updateThemeControl(current);
+  els.themeToggle.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    setTheme(next);
+  });
+}
 
 function esc(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({
@@ -232,4 +263,5 @@ setInterval(() => {
   if (!document.hidden && state.pending.size === 0) fetchServices({ silent: true });
 }, 15000);
 
+initTheme();
 fetchServices();

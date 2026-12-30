@@ -11,6 +11,7 @@ Panel web lokal untuk melihat dan mengendalikan service **systemd `--user`** bua
 - Filter status: **Semua**, **Aktif**, **Berhenti**, **Autostart**, plus pencarian nama/deskripsi.
 - Ringkasan jumlah unit, unit aktif, dan autostart.
 - Auto-refresh setiap 15 detik dan setiap tab kembali aktif.
+- Mode **gelap** dan **terang** dengan tombol di header; default gelap dan pilihan disimpan di `localStorage` (`panel-theme`).
 - Unit `static` ditandai **Tanpa autostart**.
 - Service panel tidak menampilkan dirinya sendiri di daftar agar tidak bisa mematikan dirinya lewat UI.
 - Kategori service sistem (`/etc/systemd/system/`) sudah dihapus — panel fokus ke unit `--user` tanpa perlu sudo.
