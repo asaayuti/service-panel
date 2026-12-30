@@ -48,7 +48,6 @@ static/index.html      Halaman panel
 static/style.css       Gaya antarmuka
 static/app.js          Logika UI
 static/favicon.svg     Ikon website (Rack Mint)
-icon-mockups/          Eksplorasi ikon awal
 service-panel.service  Unit systemd user
 tests/test_server.py   Unit test
 ```
