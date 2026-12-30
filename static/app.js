@@ -2,7 +2,6 @@ const state = {
   services: [],
   filter: "all",
   query: "",
-  systemActions: false,
   updatedAt: null,
   pending: new Set(),
   loading: false,
@@ -10,11 +9,7 @@ const state = {
 
 const els = {
   userList: document.getElementById("user-list"),
-  systemList: document.getElementById("system-list"),
-  systemSection: document.getElementById("system-section"),
-  systemNote: document.getElementById("system-note"),
   userCount: document.getElementById("user-count"),
-  systemCount: document.getElementById("system-count"),
   statTotal: document.getElementById("stat-total"),
   statActive: document.getElementById("stat-active"),
   statEnabled: document.getElementById("stat-enabled"),
@@ -65,14 +60,13 @@ function filtered(services) {
 function renderRow(service) {
   const key = unitKey(service);
   const busy = state.pending.has(key);
-  const canAct = Boolean(service.actions_enabled);
   const statusLabel = service.active ? "Aktif" : "Berhenti";
   const powerLabel = busy ? "Memproses…" : service.active ? "Hentikan" : "Aktifkan";
   const powerClass = service.active ? "btn-stop" : "btn-activate";
   const powerAction = service.active ? "down" : "up";
 
   let autostartControl;
-  if (service.enableable && canAct) {
+  if (service.enableable) {
     autostartControl = `
       <label class="switch-wrap" title="${service.enabled ? "Autostart aktif — klik untuk melepas" : "Autostart mati — klik untuk mengaktifkan"}">
         <input class="switch-input" type="checkbox" data-role="autostart" data-scope="${esc(service.scope)}" data-name="${esc(service.name)}" ${service.enabled ? "checked" : ""} ${busy ? "disabled" : ""}>
@@ -80,20 +74,14 @@ function renderRow(service) {
         <span class="switch-label">Autostart</span>
       </label>`;
   } else {
-    const label = service.enableable ? "Autostart" : "Tanpa autostart";
     autostartControl = `
-      <span class="switch-fixed" title="${service.enableable ? "Butuh akses sudo" : "Unit static tidak mendukung enable"}">
+      <span class="switch-fixed" title="Unit static tidak mendukung enable">
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
-        <span>${label}</span>
+        <span>Tanpa autostart</span>
       </span>`;
   }
 
-  const actionControl = canAct
-    ? `<button class="btn ${powerClass}" type="button" data-action="${powerAction}" data-scope="${esc(service.scope)}" data-name="${esc(service.name)}" ${busy ? "disabled" : ""}>${powerLabel}</button>`
-    : `<span class="readonly-note" title="Service sistem butuh sudo tanpa password">
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
-        Butuh sudo
-      </span>`;
+  const actionControl = `<button class="btn ${powerClass}" type="button" data-action="${powerAction}" data-scope="${esc(service.scope)}" data-name="${esc(service.name)}" ${busy ? "disabled" : ""}>${powerLabel}</button>`;
 
   return `
     <article class="row ${busy ? "is-busy" : ""}" data-scope="${esc(service.scope)}" data-name="${esc(service.name)}">
@@ -124,21 +112,15 @@ function renderList(container, services, emptyTitle, emptyBody) {
 }
 
 function render() {
-  const userServices = state.services.filter((service) => service.scope === "user");
-  const systemServices = state.services.filter((service) => service.scope === "system");
-  const shownUser = filtered(userServices);
-  const shownSystem = filtered(systemServices);
+  const shownUser = filtered(state.services);
 
   els.statTotal.textContent = state.services.length;
   els.statActive.textContent = state.services.filter((service) => service.active).length;
   els.statEnabled.textContent = state.services.filter((service) => service.enabled).length;
 
-  els.userCount.textContent = shownUser.length === userServices.length
-    ? String(userServices.length)
-    : `${shownUser.length}/${userServices.length}`;
-  els.systemCount.textContent = shownSystem.length === systemServices.length
-    ? String(systemServices.length)
-    : `${shownSystem.length}/${systemServices.length}`;
+  els.userCount.textContent = shownUser.length === state.services.length
+    ? String(state.services.length)
+    : `${shownUser.length}/${state.services.length}`;
 
   const hasQuery = state.query.trim() !== "" || state.filter !== "all";
   renderList(
@@ -147,19 +129,6 @@ function render() {
     hasQuery ? "Tidak ada yang cocok" : "Belum ada service buatanmu",
     hasQuery ? "Coba kata kunci atau filter lain." : `Letakkan unit di ~/.config/systemd/user/ lalu klik Segarkan.`
   );
-
-  els.systemSection.hidden = systemServices.length === 0;
-  if (systemServices.length) {
-    els.systemNote.innerHTML = state.systemActions
-      ? "Unit di <code>/etc/systemd/system/</code> — aksi sistem tersedia lewat sudo."
-      : "Unit di <code>/etc/systemd/system/</code> — hanya bisa dilihat; butuh sudo tanpa password untuk mengubah.";
-    renderList(
-      els.systemList,
-      shownSystem,
-      hasQuery ? "Tidak ada yang cocok" : "Tidak ada service sistem buatanmu",
-      hasQuery ? "Coba kata kunci atau filter lain." : ""
-    );
-  }
 
   if (state.updatedAt) {
     const time = new Date(state.updatedAt);
@@ -176,7 +145,6 @@ async function fetchServices({ silent = false } = {}) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     state.services = Array.isArray(data.services) ? data.services : [];
-    state.systemActions = Boolean(data.system_actions);
     state.updatedAt = data.updated_at || new Date().toISOString();
     render();
   } catch (error) {

@@ -18,12 +18,10 @@ from urllib.parse import urlparse
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 USER_UNIT_DIR = Path.home() / ".config" / "systemd" / "user"
-SYSTEM_UNIT_DIR = Path("/etc/systemd/system")
 
 UNIT_RE = re.compile(r"^[A-Za-z0-9_.@:-]+\.(service|timer)$")
 SCOPES = {
     "user": {"dir": USER_UNIT_DIR, "systemctl": ["systemctl", "--user"]},
-    "system": {"dir": SYSTEM_UNIT_DIR, "systemctl": ["systemctl"]},
 }
 ALLOWED_ACTIONS = {"up", "down", "start", "stop", "enable", "disable"}
 NON_ENABLEABLE = {"static", "masked", "generated", "transient"}
@@ -49,8 +47,6 @@ def discover_unit_files(scope: str) -> list[str]:
                 continue
             if scope == "user" and path.name == SELF_UNIT:
                 continue
-            if scope == "system" and path.name.startswith("snap."):
-                continue
             if UNIT_RE.match(path.name):
                 names.add(path.name)
     return sorted(names)
@@ -73,83 +69,68 @@ def parse_show_output(text: str) -> dict[str, dict[str, str]]:
     return units
 
 
-def sudo_available() -> bool:
-    try:
-        result = subprocess.run(
-            ["sudo", "-n", "true"], text=True, capture_output=True, timeout=5
-        )
-        return result.returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
-
-
 def list_services() -> dict:
     services: list[dict] = []
-    system_actions = sudo_available()
-    for scope in ("user", "system"):
-        names = discover_unit_files(scope)
-        props: dict[str, dict[str, str]] = {}
-        if names:
-            try:
-                result = run_systemctl(
-                    scope,
-                    "show",
-                    *names,
-                    "-p",
-                    "Id",
-                    "-p",
-                    "Description",
-                    "-p",
-                    "ActiveState",
-                    "-p",
-                    "SubState",
-                    "-p",
-                    "UnitFileState",
-                    "-p",
-                    "LoadState",
-                    timeout=15,
-                )
-                props = parse_show_output(result.stdout)
-            except (OSError, subprocess.SubprocessError):
-                props = {}
-        for name in names:
-            info = props.get(name, {})
-            active_state = info.get("ActiveState") or "inactive"
-            unit_file_state = info.get("UnitFileState") or "static"
-            active = active_state in {"active", "activating", "reloading"}
-            enableable = unit_file_state not in NON_ENABLEABLE
-            services.append(
-                {
-                    "name": name,
-                    "scope": scope,
-                    "type": "timer" if name.endswith(".timer") else "service",
-                    "description": info.get("Description") or "Tanpa deskripsi",
-                    "active": active,
-                    "active_state": active_state,
-                    "sub_state": info.get("SubState") or "",
-                    "enabled": unit_file_state.startswith("enabled"),
-                    "unit_file_state": unit_file_state,
-                    "enableable": enableable,
-                    "load_state": info.get("LoadState") or "loaded",
-                    "actions_enabled": scope == "user" or system_actions,
-                }
+    scope = "user"
+    names = discover_unit_files(scope)
+    props: dict[str, dict[str, str]] = {}
+    if names:
+        try:
+            result = run_systemctl(
+                scope,
+                "show",
+                *names,
+                "-p",
+                "Id",
+                "-p",
+                "Description",
+                "-p",
+                "ActiveState",
+                "-p",
+                "SubState",
+                "-p",
+                "UnitFileState",
+                "-p",
+                "LoadState",
+                timeout=15,
             )
+            props = parse_show_output(result.stdout)
+        except (OSError, subprocess.SubprocessError):
+            props = {}
+    for name in names:
+        info = props.get(name, {})
+        active_state = info.get("ActiveState") or "inactive"
+        unit_file_state = info.get("UnitFileState") or "static"
+        active = active_state in {"active", "activating", "reloading"}
+        enableable = unit_file_state not in NON_ENABLEABLE
+        services.append(
+            {
+                "name": name,
+                "scope": scope,
+                "type": "timer" if name.endswith(".timer") else "service",
+                "description": info.get("Description") or "Tanpa deskripsi",
+                "active": active,
+                "active_state": active_state,
+                "sub_state": info.get("SubState") or "",
+                "enabled": unit_file_state.startswith("enabled"),
+                "unit_file_state": unit_file_state,
+                "enableable": enableable,
+                "load_state": info.get("LoadState") or "loaded",
+            }
+        )
     return {
         "services": services,
-        "system_actions": system_actions,
         "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
 
 
 def perform_action(scope: str, name: str, action: str) -> tuple[bool, str]:
-    if scope not in SCOPES:
+    if scope != "user":
         return False, "Scope tidak dikenal."
     if action not in ALLOWED_ACTIONS:
         return False, "Aksi tidak dikenal."
     if not UNIT_RE.match(name) or name not in discover_unit_files(scope):
         return False, "Unit bukan service buatan pengguna yang terdaftar."
-    if scope == "system" and not sudo_available():
-        return False, "Butuh akses sudo tanpa password untuk mengubah service sistem."
 
     with ACTION_LOCK:
         if action == "up":

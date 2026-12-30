@@ -71,12 +71,12 @@ class HttpTests(unittest.TestCase):
         with mock.patch.object(
             server,
             "list_services",
-            return_value={"services": [], "system_actions": False, "updated_at": "x"},
+            return_value={"services": [], "updated_at": "x"},
         ):
             with urlopen(self.url("/api/services")) as response:
                 payload = json.loads(response.read())
         self.assertEqual(payload["services"], [])
-        self.assertFalse(payload["system_actions"])
+        self.assertNotIn("system_actions", payload)
 
     def test_post_requires_json_content_type(self):
         request = Request(

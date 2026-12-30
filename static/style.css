@@ -583,24 +583,6 @@ h2 {
   font-weight: 600;
 }
 
-.group-system {
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.group-system .row {
-  background: rgba(14, 22, 28, 0.6);
-}
-
-.readonly-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #81929d;
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-
 .footer {
   display: flex;
   justify-content: space-between;
